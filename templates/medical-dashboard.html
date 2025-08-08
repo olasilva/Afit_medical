@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare - Medical Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        danger: '#EF4444',
+                        warning: '#F59E0B',
+                        dark: '#1F2937',
+                        light: '#F9FAFB'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        .sidebar-collapsed {
+            width: 80px;
+        }
+        .sidebar-collapsed .nav-text {
+            display: none;
+        }
+        .sidebar-collapsed .logo-text {
+            display: none;
+        }
+        .sidebar-collapsed .user-info {
+            display: none;
+        }
+        .sidebar-collapsed .nav-item {
+            justify-content: center;
+        }
+        .chart-container {
+            height: 300px;
+        }
+        .patient-avatar {
+            min-width: 40px;
+        }
+        .notification-dot {
+            top: -2px;
+            right: -2px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Main Container -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar bg-white shadow-lg flex flex-col w-64">
+            <!-- Logo -->
+            <div class="flex items-center justify-between p-4 border-b">
+                <a href="dashboard.html" class="flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                        <i class="fas fa-heartbeat text-white text-xl"></i>
+                    </div>
+                    <span class="logo-text ml-3 text-xl font-bold text-dark">MediCare</span>
+                </a>
+                <button id="toggleSidebar" class="text-gray-500 hover:text-dark">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- User Info -->
+            <div class="user-info p-4 border-b flex items-center">
+                <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+                    <img src="https://randomuser.me/api/portraits/med/women/45.jpg" alt="User" class="w-full h-full object-cover">
+                </div>
+                <div class="ml-3">
+                    <p class="font-medium text-dark">Dr. Sarah Johnson</p>
+                    <p class="text-xs text-gray-500">Cardiologist</p>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 overflow-y-auto">
+                <ul class="p-2">
+                    <li>
+                        <a href="medical-dashboard.html" class="nav-item flex items-center p-3 rounded-lg text-primary bg-primary bg-opacity-10">
+                            <i class="fas fa-tachometer-alt text-primary"></i>
+                            <span class="nav-text ml-3">Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="patients.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-user-injured"></i>
+                            <span class="nav-text ml-3">Patients</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="appointments.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-calendar-check"></i>
+                            <span class="nav-text ml-3">Appointments</span>
+                            <span class="ml-auto bg-danger text-white text-xs px-2 py-1 rounded-full">5</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="prescriptions.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-prescription-bottle-alt"></i>
+                            <span class="nav-text ml-3">Prescriptions</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="lab-results.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-flask"></i>
+                            <span class="nav-text ml-3">Lab Results</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="analytics.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-chart-line"></i>
+                            <span class="nav-text ml-3">Analytics</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="settings.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-cog"></i>
+                            <span class="nav-text ml-3">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- Logout -->
+            <div class="p-4 border-t">
+                <a href="index.html" class="flex items-center p-2 rounded-lg text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text ml-3">Logout</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto">
+            <!-- Top Navigation -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between p-4">
+                    <div class="flex items-center">
+                        <h1 class="text-xl font-bold text-dark">Dashboard</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <button class="p-2 rounded-full hover:bg-gray-100">
+                                <i class="fas fa-bell text-gray-600"></i>
+                                <span class="notification-dot absolute w-3 h-3 bg-danger rounded-full"></span>
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <button class="p-2 rounded-full hover:bg-gray-100">
+                                <i class="fas fa-envelope text-gray-600"></i>
+                                <span class="notification-dot absolute w-3 h-3 bg-primary rounded-full"></span>
+                            </button>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded-full bg-gray-200 overflow-hidden">
+                                <img src="https://randomuser.me/api/portraits/med/women/45.jpg" alt="User" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <main class="p-6">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-primary bg-opacity-10 text-primary">
+                                <i class="fas fa-user-injured"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm text-gray-500">Total Patients</p>
+                                <h3 class="text-2xl font-bold">1,248</h3>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-sm text-success flex items-center">
+                                <i class="fas fa-arrow-up mr-1"></i> 12% from last month
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-secondary bg-opacity-10 text-secondary">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm text-gray-500">Today's Appointments</p>
+                                <h3 class="text-2xl font-bold">18</h3>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-sm text-danger flex items-center">
+                                <i class="fas fa-arrow-down mr-1"></i> 2% from yesterday
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-warning bg-opacity-10 text-warning">
+                                <i class="fas fa-prescription-bottle-alt"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm text-gray-500">Prescriptions</p>
+                                <h3 class="text-2xl font-bold">56</h3>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-sm text-success flex items-center">
+                                <i class="fas fa-arrow-up mr-1"></i> 5% from last week
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-danger bg-opacity-10 text-danger">
+                                <i class="fas fa-procedures"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm text-gray-500">In Patients</p>
+                                <h3 class="text-2xl font-bold">24</h3>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-sm text-success flex items-center">
+                                <i class="fas fa-arrow-up mr-1"></i> 8% from last week
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts and Patient Registration -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                    <!-- Patient Registration Form -->
+                    <div class="bg-white rounded-lg shadow p-6 lg:col-span-1">
+                        <h2 class="text-lg font-bold text-dark mb-4">Register New Patient</h2>
+                        <form>
+                            <div class="mb-4">
+                                <label class="block text-sm text-gray-600 mb-1">Full Name</label>
+                                <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm text-gray-600 mb-1">Date of Birth</label>
+                                <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm text-gray-600 mb-1">Gender</label>
+                                <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm text-gray-600 mb-1">Contact Number</label>
+                                <input type="tel" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm text-gray-600 mb-1">Initial Diagnosis</label>
+                                <textarea class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" rows="2"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                                Register Patient
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Appointments Chart -->
+                    <div class="bg-white rounded-lg shadow p-6 lg:col-span-2">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-bold text-dark">Appointments Analysis</h2>
+                            <div>
+                                <select class="px-3 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm">
+                                    <option>This Week</option>
+                                    <option>This Month</option>
+                                    <option>This Year</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="appointmentsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Patients and Medical Analysis -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Recent Patients -->
+                    <div class="bg-white rounded-lg shadow p-6 lg:col-span-2">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-bold text-dark">Recent Patients</h2>
+                            <a href="patients.html" class="text-sm text-primary hover:underline">View All</a>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Visit</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="patient-avatar flex-shrink-0 h-10 w-10 rounded-full bg-gray-200 overflow-hidden">
+                                                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Patient" class="h-full w-full object-cover">
+                                                </div>
+                                                <div class="ml-4">
+                                                    <div class="text-sm font-medium text-dark">John Smith</div>
+                                                    <div class="text-sm text-gray-500">Cardiology</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">#PT-1001</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Today, 10:30 AM</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-success bg-opacity-10 text-success">Completed</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <a href="#" class="text-primary hover:text-primary-dark mr-3">View</a>
+                                            <a href="#" class="text-danger hover:text-danger-dark">Delete</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="patient-avatar flex-shrink-0 h-10 w-10 rounded-full bg-gray-200 overflow-hidden">
+                                                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Patient" class="h-full w-full object-cover">
+                                                </div>
+                                                <div class="ml-4">
+                                                    <div class="text-sm font-medium text-dark">Emily Johnson</div>
+                                                    <div class="text-sm text-gray-500">Neurology</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">#PT-1002</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Today, 11:45 AM</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-warning bg-opacity-10 text-warning">Pending</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <a href="#" class="text-primary hover:text-primary-dark mr-3">View</a>
+                                            <a href="#" class="text-danger hover:text-danger-dark">Delete</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="patient-avatar flex-shrink-0 h-10 w-10 rounded-full bg-gray-200 overflow-hidden">
+                                                    <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="Patient" class="h-full w-full object-cover">
+                                                </div>
+                                                <div class="ml-4">
+                                                    <div class="text-sm font-medium text-dark">Robert Davis</div>
+                                                    <div class="text-sm text-gray-500">Orthopedics</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">#PT-1003</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Yesterday, 2:15 PM</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-success bg-opacity-10 text-success">Completed</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <a href="#" class="text-primary hover:text-primary-dark mr-3">View</a>
+                                            <a href="#" class="text-danger hover:text-danger-dark">Delete</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="patient-avatar flex-shrink-0 h-10 w-10 rounded-full bg-gray-200 overflow-hidden">
+                                                    <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Patient" class="h-full w-full object-cover">
+                                                </div>
+                                                <div class="ml-4">
+                                                    <div class="text-sm font-medium text-dark">Sarah Wilson</div>
+                                                    <div class="text-sm text-gray-500">Pediatrics</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">#PT-1004</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Yesterday, 4:30 PM</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-danger bg-opacity-10 text-danger">Cancelled</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <a href="#" class="text-primary hover:text-primary-dark mr-3">View</a>
+                                            <a href="#" class="text-danger hover:text-danger-dark">Delete</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Medical Analysis -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-lg font-bold text-dark mb-4">Medical Analysis</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-700 mb-2">Blood Pressure</h3>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                    <div class="bg-primary h-2.5 rounded-full" style="width: 75%"></div>
+                                </div>
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>120/80</span>
+                                    <span>Average</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-700 mb-2">Heart Rate</h3>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                    <div class="bg-secondary h-2.5 rounded-full" style="width: 65%"></div>
+                                </div>
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>72 bpm</span>
+                                    <span>Normal</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-700 mb-2">Blood Sugar</h3>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                    <div class="bg-warning h-2.5 rounded-full" style="width: 85%"></div>
+                                </div>
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>110 mg/dL</span>
+                                    <span>Slightly High</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-700 mb-2">Cholesterol</h3>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                    <div class="bg-danger h-2.5 rounded-full" style="width: 45%"></div>
+                                </div>
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>180 mg/dL</span>
+                                    <span>Normal</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6">
+                            <h3 class="text-sm font-medium text-gray-700 mb-2">Diagnosis Summary</h3>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600">Patient shows signs of mild hypertension. Recommended lifestyle changes and follow-up in 2 weeks. Blood pressure medication may be considered if no improvement.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6">
+                            <button class="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                                <i class="fas fa-file-medical mr-2"></i> Generate Full Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Toggle sidebar functionality
+        document.getElementById('toggleSidebar').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('sidebar-collapsed');
+        });
+
+        // Highlight current page in navigation
+        const currentPage = window.location.pathname.split('/').pop() || 'medical-dashboard.html';
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item.getAttribute('href') === currentPage) {
+                item.classList.add('text-primary', 'bg-primary', 'bg-opacity-10');
+                item.classList.remove('text-gray-600', 'hover:bg-gray-100');
+            }
+        });
+
+        // Appointments Chart
+        const ctx = document.getElementById('appointmentsChart').getContext('2d');
+        const appointmentsChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [
+                    {
+                        label: 'Completed',
+                        data: [12, 19, 15, 17, 14, 8, 4],
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Scheduled',
+                        data: [8, 12, 10, 14, 16, 5, 2],
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Cancelled',
+                        data: [2, 3, 1, 2, 3, 1, 0],
+                        borderColor: '#EF4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Simulate real-time data updates
+        setInterval(() => {
+            appointmentsChart.data.datasets.forEach(dataset => {
+                dataset.data = dataset.data.map(value => {
+                    const change = Math.floor(Math.random() * 3) - 1; // -1, 0, or 1
+                    return Math.max(0, value + change);
+                });
+            });
+            appointmentsChart.update();
+        }, 5000);
+    </script>
+</body>
+</html>

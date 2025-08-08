@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare - Appointments</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        danger: '#EF4444',
+                        warning: '#F59E0B',
+                        dark: '#1F2937',
+                        light: '#F9FAFB'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        .sidebar-collapsed {
+            width: 80px;
+        }
+        .sidebar-collapsed .nav-text {
+            display: none;
+        }
+        .sidebar-collapsed .logo-text {
+            display: none;
+        }
+        .sidebar-collapsed .user-info {
+            display: none;
+        }
+        .sidebar-collapsed .nav-item {
+            justify-content: center;
+        }
+        .calendar-day {
+            transition: all 0.2s ease;
+        }
+        .calendar-day:hover {
+            background-color: #EFF6FF;
+        }
+        .calendar-day.today {
+            background-color: #DBEAFE;
+            font-weight: 600;
+        }
+        .calendar-day.selected {
+            background-color: #3B82F6;
+            color: white;
+        }
+        .appointment-card {
+            transition: all 0.2s ease;
+        }
+        .appointment-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .notification-dot {
+            top: -2px;
+            right: -2px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Main Container -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar bg-white shadow-lg flex flex-col w-64">
+            <!-- Logo -->
+            <div class="flex items-center justify-between p-4 border-b">
+                <a href="medical-dashboard.html" class="flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                        <i class="fas fa-heartbeat text-white text-xl"></i>
+                    </div>
+                    <span class="logo-text ml-3 text-xl font-bold text-dark">AFIT_CLINIC</span>
+                </a>
+                <button id="toggleSidebar" class="text-gray-500 hover:text-dark">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- User Info -->
+            <div class="user-info p-4 border-b flex items-center">
+                <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+                    <img src="https://randomuser.me/api/portraits/med/women/45.jpg" alt="User" class="w-full h-full object-cover">
+                </div>
+                <div class="ml-3">
+                    <p class="font-medium text-dark">Dr. Sarah Johnson</p>
+                    <p class="text-xs text-gray-500">Cardiologist</p>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 overflow-y-auto">
+                <ul class="p-2">
+                    <li>
+                        <a href="medical-dashboard.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span class="nav-text ml-3">Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="patients.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-user-injured"></i>
+                            <span class="nav-text ml-3">Patients</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="appointments.html" class="nav-item flex items-center p-3 rounded-lg text-primary bg-primary bg-opacity-10">
+                            <i class="fas fa-calendar-check text-primary"></i>
+                            <span class="nav-text ml-3">Appointments</span>
+                            <span class="ml-auto bg-danger text-white text-xs px-2 py-1 rounded-full">5</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="prescriptions.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-prescription-bottle-alt"></i>
+                            <span class="nav-text ml-3">Prescriptions</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="lab-results.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-flask"></i>
+                            <span class="nav-text ml-3">Lab Results</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="analytics.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-chart-line"></i>
+                            <span class="nav-text ml-3">Analytics</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="settings.html" class="nav-item flex items-center p-3 rounded-lg text-gray-600 hover:bg-gray-100">
+                            <i class="fas fa-cog"></i>
+                            <span class="nav-text ml-3">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- Logout -->
+            <div class="p-4 border-t">
+                <a href="index.html" class="flex items-center p-2 rounded-lg text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text ml-3">Logout</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto">
+            <!-- Top Navigation -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between p-4">
+                    <div class="flex items-center">
+                        <h1 class="text-xl font-bold text-dark">Appointment Management</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <button class="p-2 rounded-full hover:bg-gray-100">
+                                <i class="fas fa-bell text-gray-600"></i>
+                                <span class="notification-dot absolute w-3 h-3 bg-danger rounded-full"></span>
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <button class="p-2 rounded-full hover:bg-gray-100">
+                                <i class="fas fa-envelope text-gray-600"></i>
+                                <span class="notification-dot absolute w-3 h-3 bg-primary rounded-full"></span>
+                            </button>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded-full bg-gray-200 overflow-hidden">
+                                <img src="https://randomuser.me/api/portraits/med/women/45.jpg" alt="User" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <main class="p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Calendar View -->
+                    <div class="bg-white rounded-lg shadow p-6 lg:col-span-1">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-medium text-gray-800">June 2023</h2>
+                            <div class="flex space-x-2">
+                                <button class="p-2 rounded-full hover:bg-gray-100 text-gray-600">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <button class="p-2 rounded-full hover:bg-gray-100 text-gray-600">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Day names -->
+                        <div class="grid grid-cols-7 gap-1 mb-2 text-center text-xs font-medium text-gray-500">
+                            <div>Sun</div>
+                            <div>Mon</div>
+                            <div>Tue</div>
+                            <div>Wed</div>
+                            <div>Thu</div>
+                            <div>Fri</div>
+                            <div>Sat</div>
+                        </div>
+                        
+                        <!-- Calendar days -->
+                        <div class="grid grid-cols-7 gap-1 text-center text-sm">
+                            <!-- Empty days for June 2023 (starts on Thursday) -->
+                            <div class="h-8"></div>
+                            <div class="h-8"></div>
+                            <div class="h-8"></div>
+                            
+                            <!-- Days 1-30 -->
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">1</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">2</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">3</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer today">4</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">5</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">6</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">7</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">8</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">9</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">10</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">11</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">12</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">13</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer selected">14</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">15</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">16</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">17</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">18</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">19</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">20</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">21</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">22</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">23</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">24</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">25</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">26</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">27</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">28</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">29</div>
+                            <div class="calendar-day py-1 rounded-full cursor-pointer">30</div>
+                        </div>
+                        
+                        <!-- Calendar Legend -->
+                        <div class="mt-4 pt-4 border-t">
+                            <div class="flex items-center mb-2">
+                                <div class="w-3 h-3 rounded-full bg-blue-500 mr-2"></div>
+                                <span class="text-xs text-gray-600">Selected Day</span>
+                            </div>
+                            <div class="flex items-center mb-2">
+                                <div class="w-3 h-3 rounded-full bg-blue-200 mr-2"></div>
+                                <span class="text-xs text-gray-600">Today</span>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-3 h-3 rounded-full bg-red-100 mr-2"></div>
+                                <span class="text-xs text-gray-600">Appointments</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Appointment List -->
+                    <div class="bg-white rounded-lg shadow p-6 lg:col-span-2">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 class="text-lg font-medium text-gray-800">Appointments for June 14, 2023</h2>
+                                <p class="text-sm text-gray-500">5 appointments scheduled</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50 text-gray-600">
+                                    <i class="fas fa-list mr-1"></i> List
+                                </button>
+                                <button class="px-3 py-1 border border-primary bg-primary text-white rounded-md">
+                                    <i class="fas fa-calendar-day mr-1"></i> Day
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- Appointment Card 1 -->
+                            <div class="appointment-card border border-gray-200 rounded-lg p-4 hover:border-primary">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 bg-blue-100 rounded-lg p-3 text-blue-600">
+                                        <i class="fas fa-calendar-check text-lg"></i>
+                                    </div>
+                                    <div class="ml-4 flex-1">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-md font-medium text-gray-800">Annual Checkup</h3>
+                                            <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Confirmed</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mt-1">John Smith - #PT-1001</p>
+                                        <div class="mt-2 flex items-center text-sm text-gray-500">
+                                            <i class="far fa-clock mr-1"></i>
+                                            <span>10:30 AM - 11:15 AM</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 flex justify-end space-x-2">
+                                    <button class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 text-gray-600">
+                                        Reschedule
+                                    </button>
+                                    <button class="px-3 py-1 text-sm bg-primary text-white rounded-md hover:bg-primary-dark">
+                                        Start Visit
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Appointment Card 2 -->
+                            <div class="appointment-card border border-gray-200 rounded-lg p-4 hover:border-primary">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 bg-purple-100 rounded-lg p-3 text-purple-600">
+                                        <i class="fas fa-procedures text-lg"></i>
+                                    </div>
+                                    <div class="ml-4 flex-1">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-md font-medium text-gray-800">Follow-up Consultation</h3>
+                                            <span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">Pending</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mt-1">Emily Johnson - #PT-1002</p>
+                                        <div class="mt-2 flex items-center text-sm text-gray-500">
+                                            <i class="far fa-clock mr-1"></i>
+                                            <span>11:30 AM - 12:00 PM</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 flex justify-end space-x-2">
+                                    <button class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 text-gray-600">
+                                        Reschedule
+                                    </button>
+                                    <button class="px-3 py-1 text-sm bg-primary text-white rounded-md hover:bg-primary-dark">
+                                        Confirm
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Appointment Card 3 -->
+                            <div class="appointment-card border border-gray-200 rounded-lg p-4 hover:border-primary">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 bg-red-100 rounded-lg p-3 text-red-600">
+                                        <i class="fas fa-notes-medical text-lg"></i>
+                                    </div>
+                                    <div class="ml-4 flex-1">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-md font-medium text-gray-800">Lab Results Review</h3>
+                                            <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Confirmed</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mt-1">Robert Davis - #PT-1003</p>
+                                        <div class="mt-2 flex items-center text-sm text-gray-500">
+                                            <i class="far fa-clock mr-1"></i>
+                                            <span>2:00 PM - 2:30 PM</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 flex justify-end space-x-2">
+                                    <button class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 text-gray-600">
+                                        Reschedule
+                                    </button>
+                                    <button class="px-3 py-1 text-sm bg-primary text-white rounded-md hover:bg-primary-dark">
+                                        Start Visit
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Appointment Card 4 -->
+                            <div class="appointment-card border border-gray-200 rounded-lg p-4 hover:border-primary">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 bg-green-100 rounded-lg p-3 text-green-600">
+                                        <i class="fas fa-vial text-lg"></i>
+                                    </div>
+                                    <div class="ml-4 flex-1">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-md font-medium text-gray-800">Blood Test</h3>
+                                            <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">Completed</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mt-1">Sarah Wilson - #PT-1004</p>
+                                        <div class="mt-2 flex items-center text-sm text-gray-500">
+                                            <i class="far fa-clock mr-1"></i>
+                                            <span>3:15 PM - 3:45 PM</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 flex justify-end space-x-2">
+                                    <button class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 text-gray-600">
+                                        View Results
+                                    </button>
+                                    <button class="px-3 py-1 text-sm bg-gray-100 text-gray-800 rounded-md">
+                                        <i class="fas fa-check mr-1"></i> Done
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Appointment Card 5 -->
+                            <div class="appointment-card border border-gray-200 rounded-lg p-4 hover:border-primary">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 bg-yellow-100 rounded-lg p-3 text-yellow-600">
+                                        <i class="fas fa-prescription-bottle-alt text-lg"></i>
+                                    </div>
+                                    <div class="ml-4 flex-1">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-md font-medium text-gray-800">Prescription Refill</h3>
+                                            <span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-800">Cancelled</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mt-1">Michael Brown - #PT-1005</p>
+                                        <div class="mt-2 flex items-center text-sm text-gray-500">
+                                            <i class="far fa-clock mr-1"></i>
+                                            <span>4:00 PM - 4:15 PM</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 flex justify-end space-x-2">
+                                    <button class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 text-gray-600">
+                                        Reschedule
+                                    </button>
+                                    <button class="px-3 py-1 text-sm bg-gray-100 text-gray-800 rounded-md">
+                                        Cancelled
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- New Appointment Button (Mobile) -->
+                        <div class="mt-6 lg:hidden">
+                            <button class="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-primary-dark flex items-center justify-center">
+                                <i class="fas fa-plus mr-2"></i> New Appointment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Toggle sidebar functionality
+        document.getElementById('toggleSidebar').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('sidebar-collapsed');
+        });
+
+        // Highlight current page in navigation
+        const currentPage = window.location.pathname.split('/').pop() || 'appointments.html';
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item.getAttribute('href') === currentPage) {
+                item.classList.add('text-primary', 'bg-primary', 'bg-opacity-10');
+                item.querySelector('i').classList.add('text-primary');
+                item.classList.remove('text-gray-600', 'hover:bg-gray-100');
+            }
+        });
+
+        // Calendar day selection
+        document.querySelectorAll('.calendar-day').forEach(day => {
+            day.addEventListener('click', function() {
+                document.querySelectorAll('.calendar-day').forEach(d => {
+                    d.classList.remove('selected', 'bg-primary', 'text-white');
+                });
+                this.classList.add('selected', 'bg-primary', 'text-white');
+                
+                // In a real app, you would load appointments for the selected day
+                const date = this.textContent;
+                console.log(`Loading appointments for June ${date}, 2023`);
+            });
+        });
+    </script>
+</body>
+</html>

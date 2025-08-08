@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        .chart-container {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .chart-loaded {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .glow-card:hover {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            transition: box-shadow 0.3s ease;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);
+        }
+    </style>
+</head>
+<body class="gradient-bg font-sans">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="hidden md:flex md:flex-shrink-0">
+            <div class="flex flex-col w-64 bg-white border-r shadow-lg">
+                <div class="flex items-center justify-center h-16 px-4 bg-gradient-to-r from-blue-600 to-blue-500 text-white">
+                    <span class="text-xl font-bold animate__animated animate__fadeIn">AFIT CLINIC</span>
+                </div>
+                <div class="flex flex-col flex-grow p-4 overflow-y-auto">
+                    <nav class="flex-1 space-y-2">
+                        <a href="medical-dashboard.html" class="flex items-center px-4 py-3 text-gray-600 rounded-lg hover:bg-blue-50 transition-all duration-300">
+                            <i class="fas fa-chart-line mr-3 text-blue-500"></i>
+                            <span class="font-medium">Dashboard</span>
+                        </a>
+                        <a href="appointments.html" class="flex items-center px-4 py-3 text-gray-600 rounded-lg hover:bg-blue-50 transition-all duration-300">
+                            <i class="fas fa-calendar-check mr-3 text-blue-500"></i>
+                            <span class="font-medium">Appointments</span>
+                        </a>
+                        <a href="patients.html" class="flex items-center px-4 py-3 text-gray-600 rounded-lg hover:bg-blue-50 transition-all duration-300">
+                            <i class="fas fa-user-injured mr-3 text-blue-500"></i>
+                            <span class="font-medium">Patients</span>
+                        </a>
+                        <a href="analytics.html" class="flex items-center px-4 py-3 text-white rounded-lg bg-gradient-to-r from-blue-500 to-blue-400 shadow-md transition-all duration-300">
+                            <i class="fas fa-chart-pie mr-3"></i>
+                            <span class="font-medium">Analytics</span>
+                        </a>
+                        <a href="settings.html" class="flex items-center px-4 py-3 text-gray-600 rounded-lg hover:bg-blue-50 transition-all duration-300">
+                            <i class="fas fa-cog mr-3 text-blue-500"></i>
+                            <span class="font-medium">Settings</span>
+                        </a>
+                    </nav>
+                </div>
+                <div class="p-4 border-t">
+                    <div class="flex items-center animate__animated animate__fadeInUp animate__delay-1s">
+                        <img class="w-10 h-10 rounded-full shadow-md" src="https://randomuser.me/api/portraits/women/44.jpg" alt="User">
+                        <div class="ml-3">
+                            <p class="text-sm font-medium">Dr. Sarah Johnson</p>
+                            <p class="text-xs text-gray-500">Pediatrics</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto">
+            <header class="bg-white shadow-sm animate__animated animate__fadeInDown">
+                <div class="flex items-center justify-between p-4">
+                    <div class="flex items-center">
+                        <button class="md:hidden mr-4 text-gray-500 hover:text-blue-600 transition-colors">
+                            <i class="fas fa-bars fa-lg"></i>
+                        </button>
+                        <h1 class="text-xl font-bold text-gray-800 flex items-center">
+                            <i class="fas fa-chart-pie text-blue-500 mr-2"></i>
+                            Medical Analytics
+                        </h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative group">
+                            <select class="appearance-none px-4 py-2 pr-8 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white shadow-sm transition-all duration-300 hover:shadow-md">
+                                <option>Last 7 Days</option>
+                                <option selected>Last 30 Days</option>
+                                <option>Last 90 Days</option>
+                                <option>This Year</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                                <i class="fas fa-chevron-down text-gray-400 group-hover:text-blue-500 transition-colors"></i>
+                            </div>
+                        </div>
+                        <button class="p-2 text-gray-500 hover:text-blue-600 rounded-full hover:bg-blue-50 transition-colors relative">
+                            <i class="fas fa-bell fa-lg"></i>
+                            <span class="absolute top-0 right-0 h-3 w-3 rounded-full bg-red-500 animate-pulse"></span>
+                        </button>
+                        <div class="relative group">
+                            <button class="flex items-center focus:outline-none">
+                                <img class="w-8 h-8 rounded-full shadow-md transition-transform duration-300 group-hover:scale-110" src="https://randomuser.me/api/portraits/women/44.jpg" alt="User">
+                                <span class="ml-2 text-sm font-medium hidden md:inline">Dr. Johnson</span>
+                                <i class="fas fa-chevron-down ml-1 text-gray-400 text-xs group-hover:text-blue-500 transition-colors"></i>
+                            </button>
+                            <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 hidden group-hover:block animate__animated animate__fadeIn">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50">Profile</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50">Settings</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <main class="p-6 animate__animated animate__fadeIn animate__delay-1s">
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden glow-card transition-all duration-300 hover:-translate-y-1">
+                        <div class="p-6">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                                    <i class="fas fa-user-injured fa-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Total Patients</p>
+                                    <p class="text-2xl font-bold text-gray-800">1,248</p>
+                                    <p class="text-xs text-green-500 mt-1">
+                                        <i class="fas fa-arrow-up mr-1"></i> 12.5% from last month
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden glow-card transition-all duration-300 hover:-translate-y-1">
+                        <div class="p-6">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                                    <i class="fas fa-calendar-check fa-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Appointments</p>
+                                    <p class="text-2xl font-bold text-gray-800">186</p>
+                                    <p class="text-xs text-green-500 mt-1">
+                                        <i class="fas fa-arrow-up mr-1"></i> 8.3% from last month
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden glow-card transition-all duration-300 hover:-translate-y-1">
+                        <div class="p-6">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+                                    <i class="fas fa-prescription fa-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Prescriptions</p>
+                                    <p class="text-2xl font-bold text-gray-800">312</p>
+                                    <p class="text-xs text-red-500 mt-1">
+                                        <i class="fas fa-arrow-down mr-1"></i> 3.2% from last month
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden glow-card transition-all duration-300 hover:-translate-y-1">
+                        <div class="p-6">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-orange-100 text-orange-600 mr-4">
+                                    <i class="fas fa-dollar-sign fa-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Revenue</p>
+                                    <p class="text-2xl font-bold text-gray-800">$24,760</p>
+                                    <p class="text-xs text-green-500 mt-1">
+                                        <i class="fas fa-arrow-up mr-1"></i> 18.7% from last month
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Patient Visits Chart -->
+                    <div class="bg-white rounded-xl shadow-md p-6 glow-card transition-all duration-300 hover:shadow-lg">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-medium text-gray-800">Patient Visits Trend</h2>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 text-xs bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200 transition-colors">Weekly</button>
+                                <button class="px-3 py-1 text-xs bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors">Monthly</button>
+                                <button class="px-3 py-1 text-xs bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200 transition-colors">Yearly</button>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="visitsChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Diagnosis Distribution Chart -->
+                    <div class="bg-white rounded-xl shadow-md p-6 glow-card transition-all duration-300 hover:shadow-lg">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-medium text-gray-800">Diagnosis Distribution</h2>
+                            <button class="px-3 py-1 text-xs bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200 transition-colors flex items-center">
+                                <i class="fas fa-download mr-1"></i> Export
+                            </button>
+                        </div>
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="diagnosisChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Secondary Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Prescription Stats -->
+                    <div class="bg-white rounded-xl shadow-md p-6 glow-card transition-all duration-300 hover:shadow-lg">
+                        <h2 class="text-lg font-medium text-gray-800 mb-4">Prescription Statistics</h2>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="prescriptionChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Lab Test Stats -->
+                    <div class="bg-white rounded-xl shadow-md p-6 glow-card transition-all duration-300 hover:shadow-lg">
+                        <h2 class="text-lg font-medium text-gray-800 mb-4">Lab Test Analysis</h2>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="labChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Revenue Stats -->
+                    <div class="bg-white rounded-xl shadow-md p-6 glow-card transition-all duration-300 hover:shadow-lg">
+                        <h2 class="text-lg font-medium text-gray-800 mb-4">Revenue Streams</h2>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="mt-6 bg-white rounded-xl shadow-md overflow-hidden animate__animated animate__fadeInUp animate__delay-2s">
+                    <div class="p-6">
+                        <h2 class="text-lg font-medium text-gray-800 mb-4">Recent Activity</h2>
+                        <div class="space-y-4">
+                            <div class="flex items-start pb-4 border-b border-gray-100">
+                                <div class="p-2 bg-blue-100 text-blue-600 rounded-full mr-4">
+                                    <i class="fas fa-user-md"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium">New appointment with <span class="text-blue-600">Michael Brown</span></p>
+                                    <p class="text-xs text-gray-500 mt-1">Today at 2:30 PM - Cardiology</p>
+                                </div>
+                                <span class="ml-auto text-xs text-gray-400">Just now</span>
+                            </div>
+                            <div class="flex items-start pb-4 border-b border-gray-100">
+                                <div class="p-2 bg-green-100 text-green-600 rounded-full mr-4">
+                                    <i class="fas fa-vial"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium">Lab results received for <span class="text-green-600">Sarah Wilson</span></p>
+                                    <p class="text-xs text-gray-500 mt-1">Complete Blood Count</p>
+                                </div>
+                                <span class="ml-auto text-xs text-gray-400">30 mins ago</span>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="p-2 bg-purple-100 text-purple-600 rounded-full mr-4">
+                                    <i class="fas fa-prescription"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium">Prescription filled for <span class="text-purple-600">Robert Johnson</span></p>
+                                    <p class="text-xs text-gray-500 mt-1">Amoxicillin 500mg - 10 days</p>
+                                </div>
+                                <span class="ml-auto text-xs text-gray-400">2 hours ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Mobile sidebar toggle
+        document.querySelector('.md\\:hidden button').addEventListener('click', function() {
+            document.querySelector('.hidden.md\\:flex').classList.toggle('hidden');
+        });
+
+        // Initialize charts with animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate chart containers when they come into view
+            const animateCharts = () => {
+                const chartContainers = document.querySelectorAll('.chart-container');
+                chartContainers.forEach(container => {
+                    const position = container.getBoundingClientRect();
+                    if (position.top < window.innerHeight * 0.8) {
+                        container.classList.add('chart-loaded');
+                    }
+                });
+            };
+
+            // Initial animation
+            animateCharts();
+            
+            // Animate on scroll
+            window.addEventListener('scroll', animateCharts);
+
+            // Patient Visits Chart
+            const visitsCtx = document.getElementById('visitsChart').getContext('2d');
+            const visitsChart = new Chart(visitsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Patient Visits',
+                        data: [120, 190, 170, 210, 240, 180, 260],
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#3B82F6',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#1E293B',
+                            titleFont: { size: 14, weight: 'bold' },
+                            bodyFont: { size: 12 },
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `Visits: ${context.parsed.y}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                stepSize: 50
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+            
+            // Diagnosis Distribution Chart
+            const diagnosisCtx = document.getElementById('diagnosisChart').getContext('2d');
+            const diagnosisChart = new Chart(diagnosisCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cardiology', 'Neurology', 'Orthopedics', 'Pediatrics', 'General'],
+                    datasets: [{
+                        data: [35, 25, 20, 15, 5],
+                        backgroundColor: [
+                            '#3B82F6',
+                            '#10B981',
+                            '#F59E0B',
+                            '#EF4444',
+                            '#8B5CF6'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1E293B',
+                            bodyFont: { size: 12 },
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+            
+            // Prescription Chart
+            const prescriptionCtx = document.getElementById('prescriptionChart').getContext('2d');
+            const prescriptionChart = new Chart(prescriptionCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Antibiotics', 'Pain Relief', 'Antihistamines', 'Vitamins', 'Other'],
+                    datasets: [{
+                        label: 'Prescriptions',
+                        data: [45, 30, 15, 25, 10],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.7)',
+                            'rgba(16, 185, 129, 0.7)',
+                            'rgba(245, 158, 11, 0.7)',
+                            'rgba(239, 68, 68, 0.7)',
+                            'rgba(139, 92, 246, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(139, 92, 246, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutBounce'
+                    }
+                }
+            });
+            
+            // Lab Test Chart
+            const labCtx = document.getElementById('labChart').getContext('2d');
+            const labChart = new Chart(labCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Blood Tests', 'Urinalysis', 'Imaging', 'Biopsy', 'Genetic Tests'],
+                    datasets: [{
+                        label: 'Tests Performed',
+                        data: [65, 40, 30, 15, 10],
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderColor: '#10B981',
+                        pointBackgroundColor: '#10B981',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#10B981',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 80
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuad'
+                    }
+                }
+            });
+            
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            const revenueChart = new Chart(revenueCtx, {
+                type: 'polarArea',
+                data: {
+                    labels: ['Consultations', 'Procedures', 'Lab Tests', 'Imaging', 'Pharmacy'],
+                    datasets: [{
+                        data: [12000, 8000, 3000, 2000, 1000],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.7)',
+                            'rgba(16, 185, 129, 0.7)',
+                            'rgba(245, 158, 11, 0.7)',
+                            'rgba(239, 68, 68, 0.7)',
+                            'rgba(139, 92, 246, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(139, 92, 246, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15
+                            }
+                        }
+                    },
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true
+                    },
+                    scales: {
+                        r: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+
+        // Time period selector functionality
+        document.querySelector('select').addEventListener('change', function() {
+            // In a real app, this would update the charts with new data
+            // For demo purposes, we'll just show a toast notification
+            showToast(`Showing data for: ${this.value}`);
+        });
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-4 right-4 bg-gray-800 text-white px-4 py-2 rounded-lg shadow-lg animate__animated animate__fadeInUp';
+            toast.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle mr-2 text-green-400"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('animate__fadeInUp');
+                toast.classList.add('animate__fadeOutDown');
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

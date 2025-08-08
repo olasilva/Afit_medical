@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFIT MEDICAL - Secure Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        .fingerprint-scan {
+            position: relative;
+        }
+        .fingerprint-scan::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 0;
+            background: rgba(59, 130, 246, 0.2);
+            transition: height 0.3s;
+            border-radius: 9999px;
+        }
+        .fingerprint-scan.active::after {
+            height: 100%;
+        }
+        .scanning-animation {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <!-- Login Container -->
+    <div id="loginContainer" class="w-full max-w-md px-6 py-8 bg-white rounded-xl shadow-md">
+        <div class="flex flex-col items-center mb-8">
+            <div class="w-14 h-14 mb-4 rounded-full bg-blue-100 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800">AFIT MEDICAL Login</h1>
+        </div>
+
+        <div class="space-y-6">
+            <!-- Authentication Method Selector -->
+            <div class="flex border-b border-gray-200">
+                <button id="fingerprintBtn" class="flex-1 py-2 font-medium text-blue-600 border-b-2 border-blue-600 focus:outline-none">
+                    Fingerprint
+                </button>
+                <button id="passwordBtn" class="flex-1 py-2 font-medium text-gray-500 hover:text-gray-700 focus:outline-none">
+                    Admin Login
+                </button>
+            </div>
+
+            <!-- Fingerprint Authentication Section -->
+            <div id="scannerStatus" class="text-center text-sm mb-2 hidden">
+                <span id="scannerStatusText" class="inline-flex items-center">
+                    <span class="w-3 h-3 rounded-full mr-2 bg-gray-500" id="scannerDot"></span>
+                    <span id="scannerMessage">Scanner not detected</span>
+                </span>
+            </div>
+            <div id="fingerprintSection" class="space-y-4">
+                <div class="flex flex-col items-center py-8">
+                    <div class="fingerprint-scan relative mb-4 w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center cursor-pointer hover:bg-blue-50 transition-colors"
+                        id="fingerprintScanner">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+                        </svg>
+                    </div>
+                    <p class="text-sm text-gray-600 text-center" id="scanInstruction">Place your finger on the fingerprint scanner</p>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/df0b6e27-fb27-439e-96a0-97cae890c507.png" alt="Animated fingerprint scanning demonstration with circular waves radiating from center" class="mt-4 opacity-70" id="scanAnimation" style="display: none;" />
+                </div>
+                <div class="text-center">
+                    <button id="switchToPassword" class="text-blue-600 text-sm hover:underline focus:outline-none">
+                        Use admin login instead
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Login Section -->
+            <div id="passwordSection" class="space-y-4 hidden">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Admin Username</label>
+                    <input type="text" id="username" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter admin username">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Admin Password</label>
+                    <input type="password" id="password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter admin password">
+                </div>
+                <button id="loginBtn" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors">
+                    Sign In
+                </button>
+            </div>
+
+            <!-- Status Messages -->
+            <div id="statusMessage" class="hidden p-3 rounded-md"></div>
+        </div>
+    </div>
+
+    <!-- Dashboard Container (initially hidden) -->
+    <div id="dashboardContainer" class="hidden w-full h-full">
+        <!-- Dashboard content would go here -->
+    </div>
+
+    <script>
+        // DOM Elements
+        const fingerprintBtn = document.getElementById('fingerprintBtn');
+        const passwordBtn = document.getElementById('passwordBtn');
+        const fingerprintSection = document.getElementById('fingerprintSection');
+        const passwordSection = document.getElementById('passwordSection');
+        const switchToPassword = document.getElementById('switchToPassword');
+        const fingerprintScanner = document.getElementById('fingerprintScanner');
+        const loginBtn = document.getElementById('loginBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+        const loginContainer = document.getElementById('loginContainer');
+        const dashboardContainer = document.getElementById('dashboardContainer');
+        const scannerStatus = document.getElementById('scannerStatus');
+        const scannerDot = document.getElementById('scannerDot');
+        const scannerMessage = document.getElementById('scannerMessage');
+        const scanInstruction = document.getElementById('scanInstruction');
+        const scanAnimation = document.getElementById('scanAnimation');
+
+        // State variables
+        let scannerDevice = null;
+        let isScanning = false;
+
+        // Switch between login methods
+        fingerprintBtn.addEventListener('click', () => {
+            fingerprintBtn.classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+            fingerprintBtn.classList.remove('text-gray-500');
+            passwordBtn.classList.add('text-gray-500');
+            passwordBtn.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+            fingerprintSection.classList.remove('hidden');
+            passwordSection.classList.add('hidden');
+            initializePersonaScanner();
+        });
+
+        passwordBtn.addEventListener('click', () => {
+            fingerprintBtn.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+            fingerprintBtn.classList.add('text-gray-500');
+            passwordBtn.classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+            passwordBtn.classList.remove('text-gray-500');
+            fingerprintSection.classList.add('hidden');
+            passwordSection.classList.remove('hidden');
+            disconnectPersonaScanner();
+        });
+
+        switchToPassword.addEventListener('click', () => {
+            passwordBtn.click();
+        });
+
+        // Initialize Persona Scanner
+        async function initializePersonaScanner() {
+            scannerStatus.classList.remove('hidden');
+            updateScannerStatus(false, 'Initializing Persona Scanner...');
+
+            try {
+                // Check for WebUSB support
+                if (!navigator.usb) {
+                    throw new Error('WebUSB not supported in this browser. Use Chrome or Edge.');
+                }
+
+                // Request device access
+                scannerDevice = await navigator.usb.requestDevice({
+                    filters: [{ vendorId: 0x1C7A }] // Persona vendor ID
+                });
+
+                await scannerDevice.open();
+                await scannerDevice.selectConfiguration(1);
+                await scannerDevice.claimInterface(0);
+
+                updateScannerStatus(true, 'Persona Scanner connected');
+                setupPersonaScannerEvents();
+            } catch (error) {
+                console.error('Persona Scanner initialization failed:', error);
+                updateScannerStatus(false, 'Scanner error: ' + error.message);
+            }
+        }
+
+        // Setup Persona scanner event handlers
+        function setupPersonaScannerEvents() {
+            fingerprintScanner.addEventListener('click', async () => {
+                if (isScanning || !scannerDevice) return;
+
+                try {
+                    isScanning = true;
+                    fingerprintScanner.classList.add('active', 'scanning-animation');
+                    showStatus('Place your finger on the scanner', 'info');
+                    scanInstruction.textContent = 'Scanning in progress...';
+
+                    // Send scan command to Persona scanner
+                    // This is a generic command - adjust based on your specific model
+                    const scanCommand = new Uint8Array([0x55, 0xAA, 0x01, 0x00, 0x00, 0x00, 0x00, 0x56]);
+                    await scannerDevice.transferOut(2, scanCommand);
+
+                    // Listen for fingerprint data (adjust endpoint numbers as needed)
+                    const result = await scannerDevice.transferIn(1, 64);
+                    const fingerprintData = new Uint8Array(result.data.buffer);
+
+                    // Verify fingerprint
+                    const verified = await verifyPersonaFingerprint(fingerprintData);
+                    
+                    if (verified) {
+                        showStatus('Fingerprint verified!', 'success');
+                        scanInstruction.textContent = 'Authentication successful';
+                        setTimeout(showDashboard, 500);
+                    } else {
+                        showStatus('Fingerprint not recognized', 'error');
+                        scanInstruction.textContent = 'Verification failed. Try again.';
+                    }
+                } catch (error) {
+                    console.error('Scan failed:', error);
+                    showStatus('Scan error: ' + error.message, 'error');
+                    scanInstruction.textContent = 'Scan failed. Try again.';
+                } finally {
+                    fingerprintScanner.classList.remove('active', 'scanning-animation');
+                    isScanning = false;
+                    
+                    // Reset instruction after 3 seconds if still connected
+                    if (scannerDevice) {
+                        setTimeout(() => {
+                            scanInstruction.textContent = 'Place your finger on the scanner';
+                        }, 3000);
+                    }
+                }
+            });
+        }
+
+        // Verify Persona fingerprint data
+        async function verifyPersonaFingerprint(fingerprintData) {
+            try {
+                showStatus('Verifying fingerprint...', 'info');
+                
+                // In a real implementation, you would:
+                // 1. Convert raw data to a usable fingerprint template
+                // 2. Send to server for verification against enrolled templates
+                // 3. Receive verification result
+                
+                // For demo purposes, we'll simulate verification
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Basic validation of fingerprint data
+                if (fingerprintData.length < 10 || fingerprintData[0] !== 0x55) {
+                    return false;
+                }
+                
+                // Simulate 80% success rate for demo
+                return Math.random() < 0.8;
+            } catch (error) {
+                console.error('Verification failed:', error);
+                return false;
+            }
+        }
+
+        // Update scanner status UI
+        function updateScannerStatus(connected, message) {
+            scannerMessage.textContent = message;
+            
+            if (connected) {
+                scannerDot.classList.remove('bg-gray-500');
+                scannerDot.classList.add('bg-green-500');
+                scanInstruction.textContent = 'Place your finger on the scanner';
+                scanAnimation.style.display = 'block';
+                fingerprintScanner.style.cursor = 'pointer';
+            } else {
+                scannerDot.classList.remove('bg-green-500');
+                scannerDot.classList.add('bg-gray-500');
+                scanInstruction.textContent = message.includes('ready') ? 
+                    'Place your finger on the scanner' : 
+                    'Please connect your Persona scanner';
+                scanAnimation.style.display = 'none';
+                fingerprintScanner.style.cursor = 'default';
+            }
+        }
+
+        // Disconnect from scanner
+        function disconnectPersonaScanner() {
+            if (scannerDevice) {
+                scannerDevice.close();
+                scannerDevice = null;
+            }
+        }
+
+        // Show dashboard after successful authentication
+        function showDashboard() {
+            loginContainer.classList.add('hidden');
+            dashboardContainer.classList.remove('hidden');
+            
+            dashboardContainer.innerHTML = `
+                <div class="flex items-center justify-center h-full">
+                    <div class="text-center p-8 bg-white rounded-lg shadow-lg">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Login Successful!</h2>
+                        <p class="text-gray-600 mb-6">You are now being redirected to the medical dashboard.</p>
+                        <div class="flex justify-center">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // In a real application, you would redirect to the actual dashboard
+            setTimeout(() => {
+                window.location.href = "medical-dashboard.html";
+            }, 2000);
+        }
+
+        // Admin Login
+        loginBtn.addEventListener('click', async () => {
+            if (!username.value.trim() || !password.value.trim()) {
+                showStatus('Please enter both username and password.', 'error');
+                return;
+            }
+            
+            // Show loading state
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Signing in...';
+            
+            try {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Check admin credentials (admin/admin123)
+                if (username.value === 'admin' && password.value === 'admin123') {
+                    showStatus('Admin login successful!', 'success');
+                    showDashboard();
+                } else {
+                    throw new Error('Invalid admin credentials');
+                }
+            } catch (error) {
+                console.error('Login failed:', error);
+                showStatus('Invalid username or password', 'error');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Sign In';
+            }
+        });
+
+        // Show status messages
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = '';
+            statusMessage.classList.add('p-3', 'rounded-md');
+            
+            if (type === 'error') {
+                statusMessage.classList.add('bg-red-100', 'text-red-700');
+            } else if (type === 'success') {
+                statusMessage.classList.add('bg-green-100', 'text-green-700');
+            } else {
+                statusMessage.classList.add('bg-blue-100', 'text-blue-700');
+            }
+            
+            statusMessage.classList.remove('hidden');
+            
+            setTimeout(() => {
+                statusMessage.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Initialize fingerprint scanner if that tab is active
+        if (fingerprintSection && !fingerprintSection.classList.contains('hidden')) {
+            initializePersonaScanner();
+        }
+    </script>
+</body>
+</html>
